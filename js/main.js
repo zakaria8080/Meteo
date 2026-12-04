@@ -1,5 +1,5 @@
 // Ce fichier relie les boutons, le formulaire et les autres fichiers JavaScript.
-import { getPlants, getWeather, getPlantAdvice } from "./api.js";
+import { getWeather, getPlantAdvice } from "./api.js";
 import { renderPlants, showFormMessage, showWeather } from "./ui.js";
 import { loadPlants, savePlants, loadSavedCity, saveCity } from "./storage.js";
 import { validatePlant } from "./validation.js";
@@ -166,12 +166,16 @@ document.querySelector("#closeModalBtn").addEventListener("click", closeForm);
 document.querySelector("#weatherBtn").addEventListener("click", searchWeather);
 
 document.querySelector("#cityInput").addEventListener("keydown", function (event) {
-    if (event.key === "Enter") searchWeather();
+    if (event.key === "Enter") {
+        searchWeather()
+    }
 });
 
 document.querySelector("#searchInput").addEventListener("input", refreshPlants);
 document.querySelector("#categoryFilter").addEventListener("change", refreshPlants);
 document.querySelector("#sortSelect").addEventListener("change", refreshPlants);
 modal.addEventListener("click", function (event) {
-    if (event.target === modal) closeForm();
+    if (event.target === modal) {
+        closeForm();
+    }
 });

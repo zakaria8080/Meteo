@@ -7,7 +7,7 @@ export async function loadPlants() {
         return JSON.parse(savedPlants);
     }
 
-    const response = await fetch("./plants.json");
+    const response = await fetch("./plants/plants.json");
     if (!response.ok) throw new Error("Fichier plants.json introuvable");
 
     const data = await response.json();
