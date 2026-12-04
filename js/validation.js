@@ -1,31 +1,14 @@
-export function validatePlant(plant) {
-    const nameRegex = /^[\p{L}\s'-]{2,70}$/u;
-    const scientificRegex = /^[\p{L}\s.-]{2,90}$/u;
+// vérifie les noms formulaire.
 
-    if (!nameRegex.test(plant.name)) {
-        alert("Le nom commun doit contenir 2 à 70 lettres.");
-        return false;
+export function validatePlant(name, scientificName) {
+
+    const namePattern = /^[\p{L}][\p{L} '\u2019-]{1,6}$/u;
+
+    if (!namePattern.test(name.trim())) {
+        return "Entrez un nom valide.";
     }
-
-    if (!scientificRegex.test(plant.scientificName)) {
-        alert("Le nom scientifique n'est pas valide.");
-        return false;
+    if (!namePattern.test(scientificName.trim())) {
+        return "Entrez un nom scientifique valide.";
     }
-
-    if (plant.category === "" || plant.exposition === "") {
-        alert("Choisissez une catégorie et une exposition.");
-        return false;
-    }
-
-    if (plant.quantity === "" || plant.quantity < 0) {
-        alert("La quantité doit être 0 ou plus.");
-        return false;
-    }
-
-    if (plant.price === "" || plant.price < 0) {
-        alert("Le prix doit être 0 ou plus.");
-        return false;
-    }
-
-    return true;
+    return "";
 }

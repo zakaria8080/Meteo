@@ -1,13 +1,40 @@
-export async function ville(city) {
-    const url = "https://geocoding-api.open-meteo.com/v1/search?name=" + city + "&count=1&language=fr&format=json";
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.results[0];
+// demande les coordonnées et la météo .
+
+export async function getWeather(city) {
+    const placeUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(city) + "&count=1&language=fr&format=json";
+
+    const placeResponse = await fetch(placeUrl);
+
+    if (!placeResponse.ok) throw new Error("network");
+
+    const placeData = await placeResponse.json();
+
+    if (!placeData.results || placeData.results.length === 0) {
+        throw new Error("city");
+    }
+
+    const place = placeData.results[0];
+
+    const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + place.latitude + "&longitude=" + place.longitude + "&current=temperature_2m,precipitation,wind_speed_10m";
+
+    const weatherResponse = await fetch(weatherUrl);
+
+    if (!weatherResponse.ok) {
+        throw new Error("network");
+    }
+
+    const weatherData = await weatherResponse.json();
+
+    return { place: place, current: weatherData.current };
 }
 
-export async function meteo(latitude, longitude) {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude + "&longitude=" + longitude + "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&timezone=auto";
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.current;
+export function getPlantAdvice(current) {
+
+    if (current.precipitation > 0) {
+        return "Pluie : réduisez l'arrosage.";
+    }
+    if (current.temperature_2m >= 30) {
+        return "Chaleur : surveillez l'hydratation.";
+    }
+    return "Normal : vérifiez le sol avant d'arroser.";
 }
