@@ -1,5 +1,5 @@
 // Ce fichier relie les boutons, le formulaire et les autres fichiers JavaScript.
-import { getWeather, getPlantAdvice } from "./api.js";
+import { getPlants, getWeather, getPlantAdvice } from "./api.js";
 import { renderPlants, showFormMessage, showWeather } from "./ui.js";
 import { loadPlants, savePlants, loadSavedCity, saveCity } from "./storage.js";
 import { validatePlant } from "./validation.js";
