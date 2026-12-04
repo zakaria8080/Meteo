@@ -2,7 +2,7 @@
 // récupérer les plantes
 
 export async function getPlants() {
-    let response = await fetch("./https://raw.githubusercontent.com/zakaria8080/Meteo/main/plants/plants.json");
+    let response = await fetch("./plants/plants.json");
 
     if (!response.ok) {
         throw new Error("Erreur de chargement des plantes");
