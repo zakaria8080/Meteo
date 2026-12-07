@@ -1,119 +1,79 @@
-// Affiche les plantes et calcule les indicateurs.
-export function afficherPlantes(plantes) {
-    const liste = document.getElementById("plantsContainer");
-    const recherche = document.getElementById("searchInput").value.toLowerCase().trim();
-    const categorie = document.getElementById("categoryFilter").value;
-    const tri = document.getElementById("sortSelect").value;
 
-    // Garde les plantes qui correspondent aux deux filtres.
-    const plantesFiltrees = plantes.filter(function (plante) {
-        const nomCommun = plante.name.toLowerCase().includes(recherche);
-        const nomScientifique = plante.scientificName.toLowerCase().includes(recherche);
-        const bonneCategorie = categorie === "all" || plante.category === categorie;
+export function showPlants(plants) {
+    const box = document.getElementById("plantsBox");
+    const query = document.getElementById("search").value.toLowerCase().trim();
+    const cat = document.getElementById("catFilter").value;
+    const sort = document.getElementById("sortSelect").value;
 
-        return (nomCommun || nomScientifique) && bonneCategorie;
+    let shown = plants.filter((plant) => {
+        const nameOk = plant.name.toLowerCase().includes(query);
+        const sciOk = plant.scientificName.toLowerCase().includes(query);
+        const catOk = cat === "all" || plant.category === cat;
+        return (nameOk || sciOk) && catOk;
     });
 
-    // Trie les plantes selon le menu choisi.
-    if (tri === "name-asc") {
-        plantesFiltrees.sort(function (planteA, planteB) {
-            return planteA.name.localeCompare(planteB.name);
-        });
+    if (sort === "name-asc") {
+        shown.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sort === "name-desc") {
+        shown.sort((a, b) => b.name.localeCompare(a.name));
+    } else if (sort === "price-asc") {
+        shown.sort((a, b) => a.price - b.price);
+    } else if (sort === "price-desc") {
+        shown.sort((a, b) => b.price - a.price);
+    } else if (sort === "quantity-asc") {
+        shown.sort((a, b) => a.quantity - b.quantity);
+    } else if (sort === "quantity-desc") {
+        shown.sort((a, b) => b.quantity - a.quantity);
     }
 
-    if (tri === "name-desc") {
-        plantesFiltrees.sort(function (planteA, planteB) {
-            return planteB.name.localeCompare(planteA.name);
-        });
-    }
+    document.getElementById("plantCount").textContent = shown.length + " plante(s)";
 
-    if (tri === "price-asc") {
-        plantesFiltrees.sort(function (planteA, planteB) {
-            return planteA.price - planteB.price;
-        });
-    }
-
-    if (tri === "price-desc") {
-        plantesFiltrees.sort(function (planteA, planteB) {
-            return planteB.price - planteA.price;
-        });
-    }
-
-    if (tri === "quantity-asc") {
-        plantesFiltrees.sort(function (planteA, planteB) {
-            return planteA.quantity - planteB.quantity;
-        });
-    }
-
-    if (tri === "quantity-desc") {
-        plantesFiltrees.sort(function (planteA, planteB) {
-            return planteB.quantity - planteA.quantity;
-        });
-    }
-
-    document.getElementById("plantCount").textContent = plantesFiltrees.length + " plante(s)";
-
-    if (plantes.length === 0) {
-        liste.innerHTML = "<p class='rounded bg-green-100 p-4'>Aucune plante dans l'inventaire.</p>";
-    } else if (plantesFiltrees.length === 0) {
-        liste.innerHTML = "<p class='rounded bg-green-100 p-4'>Aucun résultat.</p>";
+    if (plants.length === 0) {
+        box.innerHTML = "<p>Aucune plante dans l'inventaire.</p>";
+    } else if (shown.length === 0) {
+        box.innerHTML = "<p>Aucun résultat.</p>";
     } else {
-        let cartes = "";
+        box.innerHTML = shown.map((plant) => {
+            const img = plant.image
+                ? `<img class="h-40 w-full object-cover" src="${plant.image}" alt="${plant.name}">`
+                : "";
+            const stock = plant.quantity <= 5
+                ? "<p class='rounded bg-red-100 px-2 py-1 text-sm text-red-800'>Stock critique</p>"
+                : "";
 
-        for (const plante of plantesFiltrees) {
-            let image = "";
-            let alerte = "";
-
-            if (plante.image) {
-                image = `<img class="h-40 w-full object-cover" src="${plante.image}" alt="${plante.name}">`;
-            }
-
-            if (plante.quantity <= 5) {
-                alerte = "<p class='rounded bg-red-100 px-2 py-1 text-sm text-red-800'>Stock critique</p>";
-            }
-
-            cartes += `
+            return `
                 <article class="overflow-hidden rounded-lg border border-green-100 bg-white">
-                    ${image}
+                    ${img}
                     <div class="space-y-2 p-4">
-                        <h3 class="font-bold text-green-900">${plante.name}</h3>
-                        <p class="text-sm italic text-gray-600">${plante.scientificName}</p>
-                        <p class="text-sm">${plante.category} · ${plante.exposition} · Arrosage : ${plante.watering || "Modéré"}</p>
-                        <p class="text-sm">Quantité : ${plante.quantity} · ${Number(plante.price).toFixed(2)} DH / unité</p>
-                        ${alerte}
+                        <h3 class="font-bold text-green-900">${plant.name}</h3>
+        <p class="text-sm italic text-gray-600">${plant.scientificName}</p>
+                        <p class="text-sm">${plant.category} · ${plant.exposition} · Arrosage : ${plant.watering || "Modéré"}</p>
+                        <p class="text-sm">Quantité : ${plant.quantity} · ${Number(plant.price).toFixed(2)} DH / unité</p>
+                        ${stock}
                         <div class="flex gap-2">
-                            <button class="rounded bg-green-700 px-3 py-2 text-sm text-white" data-edit="${plante.id}" type="button">Modifier</button>
-                            <button class="rounded bg-red-700 px-3 py-2 text-sm text-white" data-delete="${plante.id}" type="button">Supprimer</button>
+                            <button class="rounded bg-green-700 px-3 py-2 text-sm text-white" data-edit="${plant.id}" type="button">Modifier</button>
+                            <button class="rounded bg-red-700 px-3 py-2 text-sm text-white" data-delete="${plant.id}" type="button">Supprimer</button>
                         </div>
                     </div>
                 </article>`;
-        }
-
-        liste.innerHTML = cartes;
+        }).join("");
     }
 
-    // Calcule les indicateurs du stock avec reduce.
-    const unites = plantes.reduce(function (total, plante) {
-        return total + Number(plante.quantity);
-    }, 0);
+    const units = plants.reduce((sum, plant) => sum + Number(plant.quantity), 0);
+    const value = plants.reduce(
+        (sum, plant) => sum + Number(plant.quantity) * Number(plant.price),
+        0
+    );
 
-    const valeur = plantes.reduce(function (total, plante) {
-        return total + Number(plante.quantity) * Number(plante.price);
-    }, 0);
-
-    document.getElementById("totalReferences").textContent = plantes.length;
-    document.getElementById("totalUnits").textContent = unites;
-    document.getElementById("totalValue").textContent = valeur.toFixed(2) + " DH";
+    document.getElementById("refTotal").textContent = plants.length;
+    document.getElementById("totalUnits").textContent = units;
+    document.getElementById("totalValue").textContent = value.toFixed(2) + " DH";
 }
 
-
-// Affiche un message sous le formulaire.
-export function afficherMessageForm(texte) {
-    document.getElementById("formMessage").textContent = texte;
+export function formMsg(text) {
+    document.getElementById("formMsg").textContent = text;
 }
 
-
-// Affiche le résultat météo ou son état de chargement.
-export function afficherMessageMeteo(texte) {
-    document.getElementById("weatherResult").textContent = texte;
+export function meteoMsg(text) {
+    document.getElementById("weatherOut").textContent = text;
 }
