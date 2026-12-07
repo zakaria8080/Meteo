@@ -1,58 +1,9 @@
-@media (max-width: 1024px) {
-    .plants-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .form-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .dashboard {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 @media (max-width: 640px) {
-    .filters {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
+    #plantModal {
+        align-items: flex-start;
     }
 
-    .filters>div {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        width: 100%;
-    }
-
-    .filters input,
-    .filters button,
-    .filters select {
-        width: 100%;
-        grid-column: auto;
-    }
-}
-
-@media (max-width: 500px) {
-
-    .topbar,
-    .weather-search {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.5rem;
-        text-align: center;
-    }
-
-    .dashboard,
-    .form-grid,
-    .plants-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .weather-search button {
-        width: 100%;
+    #plantModal > section {
+        max-height: 95vh;
     }
 }

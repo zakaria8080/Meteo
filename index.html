@@ -1,23 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FloraDesk — Gestion de pépinière</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="style.css">
     <script type="module" src="js/main.js"></script>
 </head>
 
 <body class="bg-white text-gray-800">
-    <header class="w-full bg-green-800 px-5 py-4 text-white">
-        <div class="flex w-full items-center justify-between gap-3">
+    <header class="bg-green-800 px-5 py-4 text-white">
+        <div class="flex items-center justify-between gap-3">
             <h1 class="text-2xl font-bold">FloraDesk</h1>
             <p class="text-sm">Gestion de votre pépinière</p>
         </div>
     </header>
 
-    <main class="w-full space-y-7 px-4 py-6">
+    <main class="space-y-6 px-4 py-6">
         <section class="rounded-lg bg-green-100 p-5">
             <h2 class="text-xl font-bold text-green-900">Bienvenue sur FloraDesk</h2>
             <p class="mt-1 text-gray-700">Gérez facilement votre stock de plantes.</p>
@@ -25,7 +26,7 @@
 
         <section>
             <h2 class="mb-3 text-lg font-bold">Tableau de bord</h2>
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <article class="rounded-lg border border-green-100 bg-green-100 p-4">
                     <p class="text-sm text-gray-600">Références</p>
                     <strong id="totalReferences" class="text-2xl text-green-800">0</strong>
@@ -43,136 +44,147 @@
 
         <section class="rounded-lg border border-green-100 bg-green-100 p-5">
             <h2 class="mb-3 text-lg font-bold">Météo de la pépinière</h2>
-            <div class="flex flex-col gap-2">
-                <label class="sr-only" for="cityInput">Ville</label>
-                <input id="cityInput" class="rounded border border-gray-300 bg-white px-3 py-2"
-                    placeholder="Ville, par exemple Rabat">
-                <button id="weatherBtn" type="button"
-                    class="rounded bg-green-700 px-4 py-2 text-white hover:bg-green-800">Rechercher</button>
+            <label for="cityInput" class="mb-1 block text-sm">Ville</label>
+            <div class="flex flex-col gap-2 sm:flex-row">
+                <input id="cityInput" class="w-full rounded border border-gray-300 bg-white px-3 py-2"
+                    placeholder="Exemple : Safi">
+                <button id="weatherBtn" class="rounded bg-green-700 px-4 py-2 text-white" type="button">
+                    Rechercher
+                </button>
             </div>
-            <p id="weatherResult" class="mt-3 text-sm text-gray-700" aria-live="polite">Choisissez une ville pour voir
-                la
-                météo.</p>
+            <p id="weatherResult" class="mt-3 text-sm text-gray-700" aria-live="polite">
+                Choisissez une ville pour voir la météo.
+            </p>
         </section>
-
-        <div id="plantModal"
-            class="hidden fixed inset-0 z-10 flex items-center justify-center overflow-y-auto bg-black/40 p-4" hidden>
-            <section
-                class="my-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-green-100 bg-green-100 p-5"
-                role="dialog" aria-modal="true" aria-labelledby="formTitle">
-                <div class="mb-3 flex items-center justify-between">
-                    <h2 id="formTitle" class="text-lg font-bold">Ajouter une plante</h2>
-                    <button id="closeModalBtn" type="button" class="rounded px-3 py-1 text-gray-600"
-                        aria-label="Fermer">✕</button>
-                </div>
-                <form id="plantForm">
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label for="name" class="mb-1 block text-sm">Nom de la plante</label>
-                            <input id="name" required class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                        </div>
-                        <div>
-                            <label for="scientificName" class="mb-1 block text-sm">Nom scientifique</label>
-                            <input id="scientificName" required
-                                class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                        </div>
-                        <div>
-                            <label for="category" class="mb-1 block text-sm">Catégorie</label>
-                            <select id="category" required
-                                class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                                <option value="">Choisir</option>
-                                <option>Aromatique</option>
-                                <option>Plante d'intérieur</option>
-                                <option>Plante ornementale</option>
-                                <option>Arbre fruitier</option>
-                                <option>Succulente</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="exposition" class="mb-1 block text-sm">Exposition</label>
-                            <select id="exposition" required
-                                class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                                <option value="">Choisir</option>
-                                <option>Plein soleil</option>
-                                <option>Mi-ombre</option>
-                                <option>Ombre</option>
-                                <option>Lumière indirecte</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="watering" class="mb-1 block text-sm">Arrosage</label>
-                            <select id="watering" class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                                <option>Modéré</option>
-                                <option>Fréquent</option>
-                                <option>Faible</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="quantity" class="mb-1 block text-sm">Quantité</label>
-                            <input id="quantity" type="number" min="0" step="1" required
-                                class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                        </div>
-                        <div>
-                            <label for="price" class="mb-1 block text-sm">Prix unitaire (DH)</label>
-                            <input id="price" type="number" min="0" step="0.01" required
-                                class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                        </div>
-                        <div>
-                            <label for="image" class="mb-1 block text-sm">Image (URL, facultatif)</label>
-                            <input id="image" type="url" placeholder="https://..."
-                                class="w-full rounded border border-gray-300 bg-white px-3 py-2">
-                        </div>
-                    </div>
-                    <div class="mt-4 flex gap-2">
-                        <button id="submitBtn" type="submit"
-                            class="rounded bg-green-700 px-4 py-2 text-white hover:bg-green-800">Ajouter</button>
-                        <button id="cancelBtn" type="button" class="rounded bg-gray-200 px-4 py-2 text-gray-800"
-                            hidden>Annuler</button>
-                    </div>
-                    <p id="formMessage" class="mt-2 text-sm text-green-800" aria-live="polite"></p>
-                </form>
-            </section>
-        </div>
 
         <section>
             <div class="mb-3 flex items-center justify-between gap-3">
                 <h2 class="text-lg font-bold">Inventaire</h2>
                 <span id="plantCount" class="text-sm text-gray-600">0 plante(s)</span>
             </div>
-            <div class="mb-4 flex flex-col gap-2 sm:grid sm:grid-cols-3">
+
+            <div class="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div class="flex flex-col gap-2 sm:flex-row">
-                    <label class="sr-only" for="searchInput">Rechercher</label>
+                    <label for="searchInput" class="sr-only">Rechercher une plante</label>
                     <input id="searchInput" type="search" placeholder="Rechercher par nom..."
-                        class="w-full min-w-0 rounded border border-gray-300 bg-green-100 px-3 py-2 sm:flex-1">
-                    <button id="openFormBtn" type="button"
-                        class="w-full rounded bg-green-700 px-4 py-2 text-white sm:w-auto">Ajouter</button>
+                        class="w-full rounded border border-gray-300 bg-green-100 px-3 py-2">
+                    <button id="openFormBtn" class="rounded bg-green-700 px-4 py-2 text-white" type="button">
+                        Ajouter
+                    </button>
                 </div>
-                <label class="sr-only" for="categoryFilter">Catégorie</label>
-                <select id="categoryFilter" class="w-full rounded border border-gray-300 bg-green-100 px-3 py-2">
-                    <option value="all">Toutes les catégories</option>
-                    <option>Aromatique</option>
-                    <option>Plante d'intérieur</option>
-                    <option>Plante ornementale</option>
-                    <option>Arbre fruitier</option>
-                    <option>Succulente</option>
-                </select>
-                <label class="sr-only" for="sortSelect">Trier</label>
-                <select id="sortSelect" class="w-full rounded border border-gray-300 bg-green-100 px-3 py-2">
-                    <option value="default">Tri par défaut</option>
-                    <option value="name-asc">Nom A-Z</option>
-                    <option value="name-desc">Nom Z-A</option>
-                    <option value="price-asc">Prix croissant</option>
-                    <option value="price-desc">Prix décroissant</option>
-                    <option value="quantity-asc">Quantité croissante</option>
-                    <option value="quantity-desc">Quantité décroissante</option>
-                </select>
+
+                <div>
+                    <label for="categoryFilter" class="sr-only">Catégorie</label>
+                    <select id="categoryFilter" class="w-full rounded border border-gray-300 bg-green-100 px-3 py-2">
+                        <option value="all">Toutes les catégories</option>
+                        <option>Aromatique</option>
+                        <option>Plante d'intérieur</option>
+                        <option>Plante ornementale</option>
+                        <option>Arbre fruitier</option>
+                        <option>Succulente</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="sortSelect" class="sr-only">Trier les plantes</label>
+                    <select id="sortSelect" class="w-full rounded border border-gray-300 bg-green-100 px-3 py-2">
+                        <option value="default">Tri par défaut</option>
+                        <option value="name-asc">Nom A-Z</option>
+                        <option value="name-desc">Nom Z-A</option>
+                        <option value="price-asc">Prix croissant</option>
+                        <option value="price-desc">Prix décroissant</option>
+                        <option value="quantity-asc">Quantité croissante</option>
+                        <option value="quantity-desc">Quantité décroissante</option>
+                    </select>
+                </div>
             </div>
-            <div id="plantsContainer" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
-            </div>
+
+            <div id="plantsContainer" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                aria-live="polite"></div>
         </section>
     </main>
 
-    <footer class="bg-green-800 px-4 py-3 text-center text-sm text-white">FloraDesk — Gestion de votre pépinière
+    <div id="plantModal" class="fixed inset-0 z-10 flex items-center justify-center overflow-y-auto bg-black/40 p-4"
+        hidden>
+        <section class="my-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg bg-green-100 p-5"
+            role="dialog" aria-modal="true" aria-labelledby="formTitle">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 id="formTitle" class="text-lg font-bold">Ajouter une plante</h2>
+                <button id="closeModalBtn" class="rounded px-3 py-1 text-gray-600" type="button"
+                    aria-label="Fermer">×</button>
+            </div>
+
+            <form id="plantForm">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="name" class="mb-1 block text-sm">Nom de la plante</label>
+                        <input id="name" class="w-full rounded border border-gray-300 bg-white px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label for="scientificName" class="mb-1 block text-sm">Nom scientifique</label>
+                        <input id="scientificName" class="w-full rounded border border-gray-300 bg-white px-3 py-2"
+                            required>
+                    </div>
+                    <div>
+                        <label for="category" class="mb-1 block text-sm">Catégorie</label>
+                        <select id="category" class="w-full rounded border border-gray-300 bg-white px-3 py-2"
+                            required>
+                            <option value="">Choisir</option>
+                            <option>Aromatique</option>
+                            <option>Plante d'intérieur</option>
+                            <option>Plante ornementale</option>
+                            <option>Arbre fruitier</option>
+                            <option>Succulente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="exposition" class="mb-1 block text-sm">Exposition</label>
+                        <select id="exposition" class="w-full rounded border border-gray-300 bg-white px-3 py-2"
+                            required>
+                            <option value="">Choisir</option>
+                            <option>Plein soleil</option>
+                            <option>Mi-ombre</option>
+                            <option>Ombre</option>
+                            <option>Lumière indirecte</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="watering" class="mb-1 block text-sm">Arrosage</label>
+                        <select id="watering" class="w-full rounded border border-gray-300 bg-white px-3 py-2">
+                            <option>Modéré</option>
+                            <option>Fréquent</option>
+                            <option>Faible</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="quantity" class="mb-1 block text-sm">Quantité</label>
+                        <input id="quantity" type="number" min="0" step="1"
+                            class="w-full rounded border border-gray-300 bg-white px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label for="price" class="mb-1 block text-sm">Prix unitaire (DH)</label>
+                        <input id="price" type="number" min="0" step="0.01"
+                            class="w-full rounded border border-gray-300 bg-white px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label for="image" class="mb-1 block text-sm">Image (URL, facultatif)</label>
+                        <input id="image" type="url" placeholder="https://..."
+                            class="w-full rounded border border-gray-300 bg-white px-3 py-2">
+                    </div>
+                </div>
+
+                <div class="mt-4 flex gap-2">
+                    <button id="submitBtn" class="rounded bg-green-700 px-4 py-2 text-white" type="submit">Ajouter</button>
+                    <button id="cancelBtn" class="rounded bg-gray-200 px-4 py-2 text-gray-800" type="button"
+                        hidden>Annuler</button>
+                </div>
+                <p id="formMessage" class="mt-2 text-sm text-red-700" aria-live="polite"></p>
+            </form>
+        </section>
+    </div>
+
+    <footer class="bg-green-800 px-4 py-3 text-center text-sm text-white">
+        FloraDesk — Gestion de votre pépinière
     </footer>
 </body>
 

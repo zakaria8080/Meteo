@@ -1,14 +1,15 @@
-// vérifie les noms formulaire.
+// Vérifie le nom commun et le nom scientifique.
+export function verifierNoms(nom, nomScientifique) {
+    // Le nom contient des lettres, espaces, points ou tirets.
+    const formeNom = /^[\p{L}][\p{L} .\u2019'-]{1,59}$/u;
 
-export function validatePlant(name, scientificName) {
-
-    const namePattern = /^[\p{L}][\p{L} '\u2019-]{1,6}$/u;
-
-    if (!namePattern.test(name.trim())) {
-        return "Entrez un nom valide.";
+    if (!formeNom.test(nom.trim())) {
+        return "Entrez un nom de plante valide.";
     }
-    if (!namePattern.test(scientificName.trim())) {
+
+    if (!formeNom.test(nomScientifique.trim())) {
         return "Entrez un nom scientifique valide.";
     }
+
     return "";
 }

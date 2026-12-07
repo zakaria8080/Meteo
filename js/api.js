@@ -1,57 +1,65 @@
+// Charge les plantes depuis le fichier JSON.
+export async function chargerPlantes() {
+    const reponse = await fetch("./plants/plants.json");
 
-// récupérer la météo
+    if (!reponse.ok) {
+        throw new Error("plants.json introuvable");
+    }
 
-export async function getWeather(city) {
-    const placeUrl = "https://geocoding-api.open-meteo.com/v1/search?name="
-        + encodeURIComponent(city)
+    const donnees = await reponse.json();
+    return donnees.plants;
+}
+
+
+// Cherche la ville sur Open-Meteo.
+export async function chargerMeteo(ville) {
+    const urlVille = "https://geocoding-api.open-meteo.com/v1/search?name="
+        + encodeURIComponent(ville)
         + "&count=1&language=fr&format=json";
 
-    const placeResponse = await fetch(placeUrl);
+    const reponseVille = await fetch(urlVille);
 
-    if (!placeResponse.ok) {
-        throw new Error("network");
+    if (!reponseVille.ok) {
+        throw new Error("reseau");
     }
 
-    const placeData = await placeResponse.json();
+    const lieux = await reponseVille.json();
 
-    if (!placeData.results || placeData.results.length === 0) {
-        throw new Error("city");
+    if (!lieux.results || lieux.results.length === 0) {
+        throw new Error("ville");
     }
 
-    const place = placeData.results[0];
-
-    const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude="
-        + place.latitude
+    const lieu = lieux.results[0];
+    const urlMeteo = "https://api.open-meteo.com/v1/forecast?latitude="
+        + lieu.latitude
         + "&longitude="
-        + place.longitude
+        + lieu.longitude
         + "&current=temperature_2m,precipitation,wind_speed_10m";
 
-    const weatherResponse = await fetch(weatherUrl);
+    const reponseMeteo = await fetch(urlMeteo);
 
-    if (!weatherResponse.ok) {
-        throw new Error("network");
+    if (!reponseMeteo.ok) {
+        throw new Error("reseau");
     }
 
-    const weatherData = await weatherResponse.json();
+    const donneesMeteo = await reponseMeteo.json();
 
     return {
-        place: place,
-        current: weatherData.current
+        ville: lieu,
+        meteo: donneesMeteo.current
     };
 }
 
 
-// conseils selon la météo
-
-export function getPlantAdvice(current) {
-
-    if (current.precipitation > 0) {
+// Donne un conseil simple selon la météo.
+export function conseilArrosage(meteo) {
+    if (meteo.precipitation > 0) {
         return "Pluie : réduisez l'arrosage.";
     }
 
-    if (current.temperature_2m >= 30) {
-        return "Chaleur : surveillez l'hydratation.";
+    if (meteo.temperature_2m >= 30) {
+        return "Forte chaleur : surveillez l'hydratation.";
     }
 
-    return "Normal : vérifiez le sol avant d'arroser.";
+    return "Vérifiez le sol avant d'arroser.";
 }
