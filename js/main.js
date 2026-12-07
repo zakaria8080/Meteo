@@ -1,27 +1,28 @@
-// Ce fichier gère les actions de la page.
+// Ce fichier relie les données, l'interface et les actions de l'application.
 import { chargerPlantes, chargerMeteo, conseilArrosage } from "./api.js";
 import { afficherPlantes, afficherMessageForm, afficherMessageMeteo } from "./ui.js";
 import { verifierNoms } from "./validation.js";
 
-const listePlantes = document.getElementById("plantsContainer");
-const formulaire = document.getElementById("plantForm");
-const fenetreFormulaire = document.getElementById("plantModal");
+const plantGrid = document.getElementById("plantsContainer");
+const plantForm = document.getElementById("plantForm");
+const plantModal = document.getElementById("plantModal");
+const cityInput = document.getElementById("cityInput");
 
 let plantes = [];
-let idModifie = null;
+let editingId = null;
 
 
-// Met à jour la liste après une action.
-function actualiserListe() {
+// Affiche les cartes et recalcule les indicateurs du stock.
+function renderCards() {
     afficherPlantes(plantes);
 }
 
 
-// Ferme le formulaire et efface ses champs.
-function fermerFormulaire() {
-    fenetreFormulaire.hidden = true;
-    formulaire.reset();
-    idModifie = null;
+// Ferme le formulaire et prépare-le pour la prochaine action.
+function closeModal() {
+    plantModal.hidden = true;
+    plantForm.reset();
+    editingId = null;
 
     document.getElementById("formTitle").textContent = "Ajouter une plante";
     document.getElementById("submitBtn").textContent = "Ajouter";
@@ -31,126 +32,150 @@ function fermerFormulaire() {
 }
 
 
-// Ouvre le formulaire pour ajouter une plante.
-function ouvrirAjout() {
-    fermerFormulaire();
-    fenetreFormulaire.hidden = false;
+// Ouvre le formulaire en mode ajout ou modification.
+function openModal(plante = null) {
+    plantForm.reset();
+    afficherMessageForm("");
+
+    if (plante) {
+        editingId = plante.id;
+
+        document.getElementById("name").value = plante.name;
+        document.getElementById("scientificName").value = plante.scientificName;
+        document.getElementById("category").value = plante.category;
+        document.getElementById("exposition").value = plante.exposition;
+        document.getElementById("watering").value = plante.watering || "Modéré";
+        document.getElementById("quantity").value = plante.quantity;
+        document.getElementById("price").value = plante.price;
+        document.getElementById("image").value = plante.image || "";
+
+        document.getElementById("formTitle").textContent = "Modifier une plante";
+        document.getElementById("submitBtn").textContent = "Enregistrer";
+        document.getElementById("cancelBtn").hidden = false;
+    } else {
+        editingId = null;
+        document.getElementById("formTitle").textContent = "Ajouter une plante";
+        document.getElementById("submitBtn").textContent = "Ajouter";
+        document.getElementById("cancelBtn").hidden = true;
+    }
+
+    plantModal.hidden = false;
 }
 
 
-// Charge les plantes au démarrage.
-async function chargerApplication() {
-    try {
-        plantes = await chargerPlantes();
-        actualiserListe();
-    } catch {
-        listePlantes.innerHTML = "<p class='rounded bg-red-50 p-4 text-red-800'>Impossible de charger les plantes. Ouvrez le projet avec Live Server.</p>";
+// Charge l'inventaire initial depuis plants/plants.json.
+async function initialize() {
+    plantes = await chargerPlantes();
+}
+
+
+// Lit les valeurs du formulaire.
+function readForm() {
+    return {
+        name: document.getElementById("name").value.trim(),
+        scientificName: document.getElementById("scientificName").value.trim(),
+        category: document.getElementById("category").value,
+        exposition: document.getElementById("exposition").value,
+        watering: document.getElementById("watering").value,
+        quantity: document.getElementById("quantity").value,
+        price: document.getElementById("price").value,
+        image: document.getElementById("image").value.trim()
+    };
+}
+
+
+// Vérifie les noms avant d'ajouter ou de modifier une plante.
+function validatePlant(plantInfo) {
+    return verifierNoms(plantInfo.name, plantInfo.scientificName);
+}
+
+
+// Ajoute une nouvelle plante à l'inventaire courant.
+function addPlant(plante) {
+    plantes.push({ ...plante, id: Date.now() });
+}
+
+
+// Met à jour la plante choisie.
+function updatePlant(id, changements) {
+    const index = plantes.findIndex((plante) => String(plante.id) === String(id));
+
+    if (index !== -1) {
+        plantes[index] = { ...plantes[index], ...changements, id: plantes[index].id };
     }
 }
 
 
-// Ajoute une plante ou enregistre les changements.
-function enregistrerPlante(event) {
-    // Le navigateur envoie event quand le formulaire est envoyé.
+// Supprime la plante choisie.
+function deletePlant(id) {
+    plantes = plantes.filter((plante) => String(plante.id) !== String(id));
+}
+
+
+// Enregistre le formulaire en ajout ou en modification.
+function handleSubmit(event) {
     event.preventDefault();
 
-    const nom = document.getElementById("name").value.trim();
-    const nomScientifique = document.getElementById("scientificName").value.trim();
-    const erreur = verifierNoms(nom, nomScientifique);
+    const plantInfo = readForm();
+    const error = validatePlant(plantInfo);
 
-    if (erreur) {
-        afficherMessageForm(erreur);
+    if (error) {
+        afficherMessageForm(error);
         return;
     }
 
     const plante = {
-        id: idModifie || Date.now(),
-        name: nom,
-        scientificName: nomScientifique,
-        category: document.getElementById("category").value,
-        exposition: document.getElementById("exposition").value,
-        watering: document.getElementById("watering").value,
-        quantity: Number(document.getElementById("quantity").value),
-        price: Number(document.getElementById("price").value),
-        image: document.getElementById("image").value.trim()
+        name: plantInfo.name,
+        scientificName: plantInfo.scientificName,
+        category: plantInfo.category,
+        exposition: plantInfo.exposition,
+        watering: plantInfo.watering,
+        quantity: Number(plantInfo.quantity),
+        price: Number(plantInfo.price.replace(",", ".")),
+        image: plantInfo.image
     };
 
-    if (idModifie === null) {
-        plantes.push(plante);
+    if (editingId === null) {
+        addPlant(plante);
     } else {
-        for (let i = 0; i < plantes.length; i++) {
-            if (String(plantes[i].id) === String(idModifie)) {
-                plantes[i] = plante;
-            }
+        updatePlant(editingId, plante);
+    }
+
+    renderCards();
+    closeModal();
+}
+
+
+// Gère les actions Modifier et Supprimer des cartes.
+function handleCardClick(event) {
+    const button = event.target.closest("button[data-edit], button[data-delete]");
+
+    if (!button || !plantGrid.contains(button)) {
+        return;
+    }
+
+    if (button.dataset.edit) {
+        const plante = plantes.find((item) => String(item.id) === button.dataset.edit);
+
+        if (plante) {
+            openModal(plante);
         }
-    }
-
-    actualiserListe();
-    fermerFormulaire();
-}
-
-
-// Modifie la plante choisie.
-function modifierPlante(id) {
-    const plante = plantes.find(function (element) {
-        return String(element.id) === id;
-    });
-
-    if (!plante) {
-        return;
-    }
-
-    idModifie = plante.id;
-
-    document.getElementById("name").value = plante.name;
-    document.getElementById("scientificName").value = plante.scientificName;
-    document.getElementById("category").value = plante.category;
-    document.getElementById("exposition").value = plante.exposition;
-    document.getElementById("watering").value = plante.watering || "Modéré";
-    document.getElementById("quantity").value = plante.quantity;
-    document.getElementById("price").value = plante.price;
-    document.getElementById("image").value = plante.image || "";
-
-    document.getElementById("formTitle").textContent = "Modifier une plante";
-    document.getElementById("submitBtn").textContent = "Enregistrer";
-    document.getElementById("cancelBtn").hidden = false;
-
-    fenetreFormulaire.hidden = false;
-}
-
-
-// Gère les clics sur les boutons des cartes.
-function gererClicCarte(event) {
-    // event indique le bouton cliqué.
-    const bouton = event.target.closest("button");
-
-    if (!bouton) {
-        return;
-    }
-
-    if (bouton.dataset.edit) {
-        modifierPlante(bouton.dataset.edit);
-    }
-
-    if (bouton.dataset.delete) {
+    } else if (button.dataset.delete) {
         const confirmer = confirm("Voulez-vous supprimer cette plante ?");
 
         if (confirmer) {
-            plantes = plantes.filter(function (plante) {
-                return String(plante.id) !== bouton.dataset.delete;
-            });
-
-            actualiserListe();
+            deletePlant(button.dataset.delete);
+            renderCards();
         }
     }
 }
 
 
-// Cherche la météo de la ville saisie.
-async function chercherMeteo() {
-    const ville = document.getElementById("cityInput").value.trim();
+// Recherche la météo et affiche un conseil d'arrosage.
+async function handleWeatherSearch(city) {
+    const ville = city.trim();
 
-    if (!ville) {
+    if (ville === "") {
         afficherMessageMeteo("Entrez le nom d'une ville.");
         return;
     }
@@ -161,13 +186,11 @@ async function chercherMeteo() {
         const resultat = await chargerMeteo(ville);
         const meteo = resultat.meteo;
         const conseil = conseilArrosage(meteo);
-        const texte = resultat.ville.name + " : " + meteo.temperature_2m
-            + " °C, vent " + meteo.wind_speed_10m + " km/h, pluie "
-            + meteo.precipitation + " mm. " + conseil;
+        const message = `${resultat.ville.name} : ${meteo.temperature_2m} °C, vent ${meteo.wind_speed_10m} km/h, pluie ${meteo.precipitation} mm. ${conseil}`;
 
-        afficherMessageMeteo(texte);
-    } catch (erreur) {
-        if (erreur.message === "ville") {
+        afficherMessageMeteo(message);
+    } catch (error) {
+        if (error.message === "ville") {
             afficherMessageMeteo("Ville introuvable. Vérifiez son nom.");
         } else {
             afficherMessageMeteo("Météo indisponible. Vérifiez votre connexion.");
@@ -176,65 +199,64 @@ async function chercherMeteo() {
 }
 
 
-// Lance la météo si on appuie sur Entrée.
-function gererEntree(event) {
+// Recharge la météo quand on appuie sur Entrée dans le champ Ville.
+function handleCityKeydown(event) {
     if (event.key === "Enter") {
-        chercherMeteo();
+        event.preventDefault();
+        handleWeatherSearch(cityInput.value);
     }
 }
 
 
-// Ferme le formulaire si on clique sur le fond gris.
-function fermerAvecFond(event) {
-    if (event.target === fenetreFormulaire) {
-        fermerFormulaire();
+// Démarre l'application et garde la liste à jour même si le chargement échoue.
+let inventoryError = "";
+
+try {
+    await initialize();
+} catch (error) {
+    inventoryError = "Impossible de charger les plantes. Ouvrez le projet avec Live Server.";
+} finally {
+    renderCards();
+
+    if (inventoryError) {
+        plantGrid.innerHTML = `<p class="rounded bg-red-50 p-4 text-red-800">${inventoryError}</p>`;
     }
 }
 
 
-// Charge les plantes depuis le fichier JSON.
-chargerApplication();
+// Événements de recherche, filtre et tri.
+document.getElementById("searchInput").addEventListener("input", renderCards);
+document.getElementById("categoryFilter").addEventListener("change", renderCards);
+document.getElementById("sortSelect").addEventListener("change", renderCards);
 
 
-// Quand le formulaire est envoyé.
-formulaire.addEventListener("submit", enregistrerPlante);
+// Événements de fermeture de la fenêtre du formulaire.
+document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+document.getElementById("cancelBtn").addEventListener("click", closeModal);
+
+plantModal.addEventListener("click", (event) => {
+    if (event.target === plantModal) {
+        closeModal();
+    }
+});
 
 
-// Quand on clique sur une carte de plante.
-listePlantes.addEventListener("click", gererClicCarte);
+// Ouvre le formulaire pour ajouter une plante.
+document.getElementById("openFormBtn").addEventListener("click", () => {
+    openModal();
+});
 
 
-// Quand on clique sur Ajouter.
-document.getElementById("openFormBtn").addEventListener("click", ouvrirAjout);
+// Gère les actions Modifier et Supprimer sur les cartes.
+plantGrid.addEventListener("click", handleCardClick);
 
 
-// Quand on clique sur Annuler.
-document.getElementById("cancelBtn").addEventListener("click", fermerFormulaire);
+// Enregistre une nouvelle plante ou les modifications apportées.
+plantForm.addEventListener("submit", handleSubmit);
 
 
-// Quand on clique sur le bouton de fermeture.
-document.getElementById("closeModalBtn").addEventListener("click", fermerFormulaire);
-
-
-// Quand on clique sur Rechercher pour la météo.
-document.getElementById("weatherBtn").addEventListener("click", chercherMeteo);
-
-
-// Quand on appuie sur une touche dans le champ Ville.
-document.getElementById("cityInput").addEventListener("keydown", gererEntree);
-
-
-// Quand le texte de recherche change.
-document.getElementById("searchInput").addEventListener("input", actualiserListe);
-
-
-// Quand on choisit une catégorie.
-document.getElementById("categoryFilter").addEventListener("change", actualiserListe);
-
-
-// Quand on change le tri.
-document.getElementById("sortSelect").addEventListener("change", actualiserListe);
-
-
-// Quand on clique sur le fond gris.
-fenetreFormulaire.addEventListener("click", fermerAvecFond);
+// Événements de recherche météo.
+document.getElementById("weatherBtn").addEventListener("click", () => {
+    handleWeatherSearch(cityInput.value);
+});
+cityInput.addEventListener("keydown", handleCityKeydown);
