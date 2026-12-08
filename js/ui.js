@@ -1,29 +1,50 @@
-
 export function showPlants(plants) {
     const box = document.getElementById("plantsBox");
     const query = document.getElementById("search").value.toLowerCase().trim();
     const cat = document.getElementById("catFilter").value;
     const sort = document.getElementById("sortSelect").value;
+    let shown = [];
 
-    let shown = plants.filter((plant) => {
-        const nameOk = plant.name.toLowerCase().includes(query);
-        const sciOk = plant.scientificName.toLowerCase().includes(query);
-        const catOk = cat === "all" || plant.category === cat;
-        return (nameOk || sciOk) && catOk;
-    });
+    for (let i = 0; i < plants.length; i++) {
+        const plant = plants[i];
+        const name = plant.name.toLowerCase();
+        const sci = plant.scientificName.toLowerCase();
 
-    if (sort === "name-asc") {
-        shown.sort((a, b) => a.name.localeCompare(b.name));
-    } else if (sort === "name-desc") {
-        shown.sort((a, b) => b.name.localeCompare(a.name));
-    } else if (sort === "price-asc") {
-        shown.sort((a, b) => a.price - b.price);
-    } else if (sort === "price-desc") {
-        shown.sort((a, b) => b.price - a.price);
-    } else if (sort === "quantity-asc") {
-        shown.sort((a, b) => a.quantity - b.quantity);
-    } else if (sort === "quantity-desc") {
-        shown.sort((a, b) => b.quantity - a.quantity);
+        if ((name.includes(query) || sci.includes(query)) &&
+            (cat === "all" || plant.category === cat)) {
+            shown.push(plant);
+        }
+    }
+
+    for (let i = 0; i < shown.length; i++) {
+        for (let j = i + 1; j < shown.length; j++) {
+            let change = false;
+
+            if (sort === "name-asc" && shown[i].name > shown[j].name) {
+                change = true;
+            }
+            if (sort === "name-desc" && shown[i].name < shown[j].name) {
+                change = true;
+            }
+            if (sort === "price-asc" && shown[i].price > shown[j].price) {
+                change = true;
+            }
+            if (sort === "price-desc" && shown[i].price < shown[j].price) {
+                change = true;
+            }
+            if (sort === "quantity-asc" && shown[i].quantity > shown[j].quantity) {
+                change = true;
+            }
+            if (sort === "quantity-desc" && shown[i].quantity < shown[j].quantity) {
+                change = true;
+            }
+
+            if (change) {
+                const temp = shown[i];
+                shown[i] = shown[j];
+                shown[j] = temp;
+            }
+        }
     }
 
     document.getElementById("plantCount").textContent = shown.length + " plante(s)";
@@ -33,37 +54,50 @@ export function showPlants(plants) {
     } else if (shown.length === 0) {
         box.innerHTML = "<p>Aucun résultat.</p>";
     } else {
-        box.innerHTML = shown.map((plant) => {
-            const img = plant.image
-                ? `<img class="h-40 w-full object-cover" src="${plant.image}" alt="${plant.name}">`
-                : "";
-            const stock = plant.quantity <= 5
-                ? "<p class='rounded bg-red-100 px-2 py-1 text-sm text-red-800'>Stock critique</p>"
-                : "";
+        let cards = "";
 
-            return `
-                <article class="overflow-hidden rounded-lg border border-green-100 bg-white">
-                    ${img}
-                    <div class="space-y-2 p-4">
-                        <h3 class="font-bold text-green-900">${plant.name}</h3>
-        <p class="text-sm italic text-gray-600">${plant.scientificName}</p>
-                        <p class="text-sm">${plant.category} · ${plant.exposition} · Arrosage : ${plant.watering || "Modéré"}</p>
-                        <p class="text-sm">Quantité : ${plant.quantity} · ${Number(plant.price).toFixed(2)} DH / unité</p>
-                        ${stock}
-                        <div class="flex gap-2">
-                            <button class="rounded bg-green-700 px-3 py-2 text-sm text-white" data-edit="${plant.id}" type="button">Modifier</button>
-                            <button class="rounded bg-red-700 px-3 py-2 text-sm text-white" data-delete="${plant.id}" type="button">Supprimer</button>
-                        </div>
-                    </div>
-                </article>`;
-        }).join("");
+        for (let i = 0; i < shown.length; i++) {
+            const plant = shown[i];
+            let img = "";
+            let stock = "";
+
+            if (plant.image !== "") {
+                img = '<img class="h-40 w-full object-cover" src="' + plant.image
+                    + '" alt="' + plant.name + '">';
+            }
+
+            if (plant.quantity <= 5) {
+                stock = "<p class='rounded bg-red-100 px-2 py-1 text-sm text-red-800'>Stock critique</p>";
+            }
+
+            cards = cards + '<article class="overflow-hidden rounded-lg border border-green-100 bg-white">';
+            cards = cards + img;
+            cards = cards + '<div class="space-y-2 p-4">';
+            cards = cards + '<h3 class="font-bold text-green-900">' + plant.name + '</h3>';
+            cards = cards + '<p class="text-sm italic text-gray-600">' + plant.scientificName + '</p>';
+            cards = cards + '<p class="text-sm">' + plant.category + ' · ' + plant.exposition;
+            cards = cards + ' · Arrosage : ' + plant.watering + '</p>';
+            cards = cards + '<p class="text-sm">Quantité : ' + plant.quantity + ' · ';
+            cards = cards + Number(plant.price).toFixed(2) + ' DH / unité</p>';
+            cards = cards + stock;
+            cards = cards + '<div class="flex gap-2">';
+            cards = cards + '<button class="rounded bg-green-700 px-3 py-2 text-sm text-white" data-edit="'
+                + plant.id + '" type="button">Modifier</button>';
+            cards = cards + '<button class="rounded bg-red-700 px-3 py-2 text-sm text-white" data-delete="'
+                + plant.id + '" type="button">Supprimer</button>';
+            cards = cards + '</div></div></article>';
+        }
+
+        box.innerHTML = cards;
     }
 
-    const units = plants.reduce((sum, plant) => sum + Number(plant.quantity), 0);
-    const value = plants.reduce(
-        (sum, plant) => sum + Number(plant.quantity) * Number(plant.price),
-        0
-    );
+    let units = 0;
+    let value = 0;
+
+    for (let i = 0; i < plants.length; i++) {
+        units = units + Number(plants[i].quantity);
+        value = value + Number(plants[i].quantity) * Number(plants[i].price);
+    }
 
     document.getElementById("refTotal").textContent = plants.length;
     document.getElementById("totalUnits").textContent = units;

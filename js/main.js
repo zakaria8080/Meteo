@@ -14,12 +14,13 @@ function render() {
     showPlants(plants);
 }
 
-function openModal(plant = null) {
+function openModal(plant) {
     plantForm.reset();
     formMsg("");
 
     if (plant) {
         editId = plant.id;
+
         document.getElementById("name").value = plant.name;
         document.getElementById("sciName").value = plant.scientificName;
         document.getElementById("category").value = plant.category;
@@ -27,7 +28,8 @@ function openModal(plant = null) {
         document.getElementById("watering").value = plant.watering;
         document.getElementById("quantity").value = plant.quantity;
         document.getElementById("price").value = plant.price;
-        document.getElementById("image").value = plant.image || "";
+        document.getElementById("image").value = plant.image;
+
         document.getElementById("formTitle").textContent = "Modifier une plante";
         document.getElementById("submitBtn").textContent = "Enregistrer";
         document.getElementById("cancelBtn").hidden = false;
@@ -44,6 +46,8 @@ function openModal(plant = null) {
 function closeModal() {
     plantModal.hidden = true;
     plantForm.reset();
+    editId = null;
+
     document.getElementById("formTitle").textContent = "Ajouter une plante";
     document.getElementById("submitBtn").textContent = "Ajouter";
     document.getElementById("cancelBtn").hidden = true;
@@ -51,31 +55,41 @@ function closeModal() {
 }
 
 function readForm() {
-    return {
+    const plant = {
         name: document.getElementById("name").value.trim(),
         scientificName: document.getElementById("sciName").value.trim(),
         category: document.getElementById("category").value,
         exposition: document.getElementById("exposition").value,
         watering: document.getElementById("watering").value,
-        quantity: document.getElementById("quantity").value.trim(),
-        price: document.getElementById("price").value.trim(),
+        quantity: document.getElementById("quantity").value,
+        price: document.getElementById("price").value,
         image: document.getElementById("image").value.trim()
     };
+
+    return plant;
 }
 
 function savePlant(plant) {
-    const item = {
-        ...plant,
-        quantity: Number(plant.quantity),
-        price: Number(plant.price)
-    };
+    plant.quantity = Number(plant.quantity);
+    plant.price = Number(plant.price);
 
     if (editId === null) {
-        plants.push({ ...item, id: "plt-" + Date.now() });
+        plant.id = "plt-" + Date.now();
+        plants.push(plant);
     } else {
-        plants = plants.map((old) =>
-            String(old.id) === String(editId) ? { ...old, ...item } : old
-        );
+        for (let i = 0; i < plants.length; i++) {
+            if (String(plants[i].id) === String(editId)) {
+                plants[i].name = plant.name;
+                plants[i].scientificName = plant.scientificName;
+                plants[i].category = plant.category;
+                plants[i].exposition = plant.exposition;
+                plants[i].watering = plant.watering;
+                plants[i].quantity = plant.quantity;
+                plants[i].price = plant.price;
+                plants[i].image = plant.image;
+                break;
+            }
+        }
     }
 
     render();
@@ -88,7 +102,7 @@ function submitForm(event) {
     const plant = readForm();
     const error = checkForm(plant);
 
-    if (error) {
+    if (error !== "") {
         formMsg(error);
         return;
     }
@@ -97,26 +111,36 @@ function submitForm(event) {
 }
 
 function cardClick(event) {
-    const btn = event.target.closest("button[data-edit], button[data-delete]");
+    const editBtn = event.target.closest("[data-edit]");
+    const delBtn = event.target.closest("[data-delete]");
 
-    if (!btn) return;
-
-    if (btn.dataset.edit) {
-        const plant = plants.find((item) => String(item.id) === btn.dataset.edit);
-        if (plant) openModal(plant);
-        return;
+    if (editBtn) {
+        for (let i = 0; i < plants.length; i++) {
+            if (String(plants[i].id) === editBtn.dataset.edit) {
+                openModal(plants[i]);
+                break;
+            }
+        }
     }
 
-    if (btn.dataset.delete && confirm("Voulez-vous supprimer cette plante ?")) {
-        plants = plants.filter((item) => String(item.id) !== btn.dataset.delete);
-        render();
+    if (delBtn) {
+        if (confirm("Voulez-vous supprimer cette plante ?")) {
+            for (let i = 0; i < plants.length; i++) {
+                if (String(plants[i].id) === delBtn.dataset.delete) {
+                    plants.splice(i, 1);
+                    break;
+                }
+            }
+
+            render();
+        }
     }
 }
 
 async function searchWx() {
     const city = cityInput.value.trim();
 
-    if (!city) {
+    if (city === "") {
         meteoMsg("Entrez le nom d'une ville.");
         return;
     }
@@ -124,13 +148,15 @@ async function searchWx() {
     meteoMsg("Chargement de la météo...");
 
     try {
-        const data = await getMeteo(city);
-        const meteo = data.meteo;
-        const advice = waterTip(meteo);
+        const result = await getMeteo(city);
+        const weather = result.meteo;
+        const advice = waterTip(weather);
+        const message = result.ville.name + " : "
+            + weather.temperature_2m + " °C, vent "
+            + weather.wind_speed_10m + " km/h, pluie "
+            + weather.precipitation + " mm. " + advice;
 
-        meteoMsg(
-            `${data.ville.name} : ${meteo.temperature_2m} °C, vent ${meteo.wind_speed_10m} km/h, pluie ${meteo.precipitation} mm. ${advice}`
-        );
+        meteoMsg(message);
     } catch (error) {
         if (error.message === "ville") {
             meteoMsg("Ville introuvable. Vérifiez son nom.");
@@ -152,19 +178,22 @@ async function init() {
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("catFilter").addEventListener("change", render);
 document.getElementById("sortSelect").addEventListener("change", render);
-document.getElementById("openBtn").addEventListener("click", () => openModal());
+
+document.getElementById("openBtn").addEventListener("click", function () {
+    openModal(null);
+});
+
 document.getElementById("closeBtn").addEventListener("click", closeModal);
 document.getElementById("cancelBtn").addEventListener("click", closeModal);
 document.getElementById("weatherBtn").addEventListener("click", searchWx);
+
 plantForm.addEventListener("submit", submitForm);
 plantBox.addEventListener("click", cardClick);
 
-plantModal.addEventListener("click", (event) => {
-    if (event.target === plantModal) closeModal();
-});
-
-cityInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") searchWx();
+plantModal.addEventListener("click", function (event) {
+    if (event.target === plantModal) {
+        closeModal();
+    }
 });
 
 init();
