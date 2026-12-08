@@ -69,26 +69,31 @@ function readForm() {
     return plant;
 }
 
-function savePlant(plant) {
+function addPlant(plant) {
+    plant.quantity = Number(plant.quantity);
+    plant.price = Number(plant.price);
+    plant.id = "plt-" + Date.now();
+    plants.push(plant);
+
+    render();
+    closeModal();
+}
+
+function updatePlant(plant) {
     plant.quantity = Number(plant.quantity);
     plant.price = Number(plant.price);
 
-    if (editId === null) {
-        plant.id = "plt-" + Date.now();
-        plants.push(plant);
-    } else {
-        for (let i = 0; i < plants.length; i++) {
-            if (String(plants[i].id) === String(editId)) {
-                plants[i].name = plant.name;
-                plants[i].scientificName = plant.scientificName;
-                plants[i].category = plant.category;
-                plants[i].exposition = plant.exposition;
-                plants[i].watering = plant.watering;
-                plants[i].quantity = plant.quantity;
-                plants[i].price = plant.price;
-                plants[i].image = plant.image;
-                break;
-            }
+    for (let i = 0; i < plants.length; i++) {
+        if (plants[i].id === editId) {
+            plants[i].name = plant.name;
+            plants[i].scientificName = plant.scientificName;
+            plants[i].category = plant.category;
+            plants[i].exposition = plant.exposition;
+            plants[i].watering = plant.watering;
+            plants[i].quantity = plant.quantity;
+            plants[i].price = plant.price;
+            plants[i].image = plant.image;
+            break;
         }
     }
 
@@ -107,7 +112,11 @@ function submitForm(event) {
         return;
     }
 
-    savePlant(plant);
+    if (editId === null) {
+        addPlant(plant);
+    } else {
+        updatePlant(plant);
+    }
 }
 
 function cardClick(event) {
@@ -116,7 +125,7 @@ function cardClick(event) {
 
     if (editBtn) {
         for (let i = 0; i < plants.length; i++) {
-            if (String(plants[i].id) === editBtn.dataset.edit) {
+            if (plants[i].id === editBtn.dataset.edit) {
                 openModal(plants[i]);
                 break;
             }
@@ -126,7 +135,7 @@ function cardClick(event) {
     if (delBtn) {
         if (confirm("Voulez-vous supprimer cette plante ?")) {
             for (let i = 0; i < plants.length; i++) {
-                if (String(plants[i].id) === delBtn.dataset.delete) {
+                if (plants[i].id === delBtn.dataset.delete) {
                     plants.splice(i, 1);
                     break;
                 }
@@ -193,6 +202,13 @@ plantBox.addEventListener("click", cardClick);
 plantModal.addEventListener("click", function (event) {
     if (event.target === plantModal) {
         closeModal();
+    }
+});
+
+cityInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        searchWx();
     }
 });
 
