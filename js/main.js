@@ -68,7 +68,7 @@ function readForm() {
 
     return plant;
 }
-
+// ajouter : 
 function addPlant(plant) {
     plant.quantity = Number(plant.quantity);
     plant.price = Number(plant.price);
@@ -78,7 +78,7 @@ function addPlant(plant) {
     render();
     closeModal();
 }
-
+// modifier : 
 function updatePlant(plant) {
     plant.quantity = Number(plant.quantity);
     plant.price = Number(plant.price);
@@ -118,7 +118,7 @@ function submitForm(event) {
         updatePlant(plant);
     }
 }
-
+// delete : 
 function cardClick(event) {
     const editBtn = event.target.closest("[data-edit]");
     const delBtn = event.target.closest("[data-delete]");

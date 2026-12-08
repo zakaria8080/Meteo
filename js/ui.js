@@ -4,7 +4,7 @@ export function showPlants(plants) {
     const cat = document.getElementById("catFilter").value;
     const sort = document.getElementById("sortSelect").value;
     let shown = [];
-
+    // nabatat 3la hsab kola categories kandirhom f shown : 
     for (let i = 0; i < plants.length; i++) {
         const plant = plants[i];
         const name = plant.name.toLowerCase();
@@ -15,7 +15,7 @@ export function showPlants(plants) {
             shown.push(plant);
         }
     }
-
+    // tartib ta3 les elements 3la hsab les conditions : 
     for (let i = 0; i < shown.length; i++) {
         for (let j = i + 1; j < shown.length; j++) {
             let change = false;
@@ -48,12 +48,16 @@ export function showPlants(plants) {
     }
 
     document.getElementById("plantCount").textContent = shown.length + " plante(s)";
-
+    // plants lamsahthom kamlin : 
     if (plants.length === 0) {
         box.innerHTML = "<p>Aucune plante dans l'inventaire.</p>";
-    } else if (shown.length === 0) {
+    }
+    // ila mal9itch l3onsor libghit : 
+    else if (shown.length === 0) {
         box.innerHTML = "<p>Aucun résultat.</p>";
-    } else {
+    }
+    // howa kay3rd nbtat likaynin kdir lihom cart ta3hom : 
+    else {
         let cards = "";
 
         for (let i = 0; i < shown.length; i++) {
@@ -93,7 +97,7 @@ export function showPlants(plants) {
 
     let units = 0;
     let value = 0;
-
+    // lvalue likibano f dashbord : 
     for (let i = 0; i < plants.length; i++) {
         units = units + Number(plants[i].quantity);
         value = value + Number(plants[i].quantity) * Number(plants[i].price);
@@ -103,11 +107,11 @@ export function showPlants(plants) {
     document.getElementById("totalUnits").textContent = units;
     document.getElementById("totalValue").textContent = value.toFixed(2) + " DH";
 }
-
+// kat3tik msg li fltht lform ta3 ajouter w modifier : 
 export function formMsg(text) {
     document.getElementById("formMsg").textContent = text;
 }
-
+// lmsg ta3 meteo fach kat9lb 3la ville : 
 export function meteoMsg(text) {
     document.getElementById("weatherOut").textContent = text;
 }
